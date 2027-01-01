@@ -1,0 +1,5 @@
+# Cloudflare publishes only the simulator, not the rest of the repo
+/*
+!/index.html
+!/css
+!/js
