@@ -103,7 +103,6 @@ HTML · CSS · JavaScript · WebGL · three.js · glTF · Cloudflare
 | `js/data/models.js` | The lipid, receptor and neuron models, embedded |
 | `js/vendor/three.min.js` | three.js r188 with the glTF loader and orbit controls |
 | `assets/` | Banner and screenshots |
-| `artifacts/` · `lib/` · `scripts/` | The earlier 2D version, built with React and Vite, and its workspace |
 
 </details>
 
