@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Synaptic Visualizer</title>
+<meta name="description" content="Interactive 3D simulation of a chemical synapse: action potential, calcium entry, acetylcholine release, receptor binding and clearing.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Line icons, used below with <use> -->
+<svg hidden>
+  <symbol id="i-synapse" viewBox="0 0 24 24"><path d="M9.3 2.5v2.6C6.3 5.8 4.5 7.3 4.5 9.2c0 .9.6 1.4 1.5 1.4h12c.9 0 1.5-.5 1.5-1.4 0-1.9-1.8-3.4-4.8-4.1V2.5"/><path d="M3.5 20.5c1-2 4.2-3 8.5-3s7.5 1 8.5 3"/><path d="M7.8 14.1h.01M12 14.1h.01M16.2 14.1h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-neuron" viewBox="0 0 24 24"><circle cx="8.5" cy="8.5" r="2.9"/><path d="M10.6 10.6l6.6 6.6M17.2 17.2l4-.4M17.2 17.2l-.4 4M8.5 5.6V2.5M5.6 8.5H2.5M6.5 6.5L4.2 4.2M6.6 10.6l-2.2 2.6M10.7 6.6l2.5-2.3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.5l11.5 7.5L8 19.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8zM5 19V5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.2M3.5 3.5v4.7h4.7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3.5H5A1.5 1.5 0 0 0 3.5 5v3M20.5 8V5A1.5 1.5 0 0 0 19 3.5h-3M3.5 16v3A1.5 1.5 0 0 0 5 20.5h3M16 20.5h3a1.5 1.5 0 0 0 1.5-1.5v-3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="sv" id="app">
+  <header>
+    <div class="brand">
+      <div class="logo"><svg class="ic"><use href="#i-synapse"/></svg></div>
+      <div><h1>Synaptic Visualizer</h1><p>Signals between neurons</p></div>
+    </div>
+    <button class="cbtn glass" id="creditsOpen" aria-label="Credits" title="Credits">©</button>
+  </header>
+
+  <main>
+    <section class="card model" aria-label="3D view">
+      <div class="chead">
+        <div class="gsw glass" role="group" aria-label="View">
+          <span class="gthumb r" id="thumb"></span>
+          <button id="viewNeuron" aria-pressed="false"><svg class="ic" width="18" height="18"><use href="#i-neuron"/></svg>Neuron</button>
+          <button id="viewSynapse" aria-pressed="true"><svg class="ic" width="18" height="18"><use href="#i-synapse"/></svg>Synapse</button>
+        </div>
+        <div class="tools">
+          <label class="msw"><span class="lt">Labels</span><input type="checkbox" role="switch" id="labels" aria-label="Labels" checked></label>
+          <button class="tb" id="reset" aria-label="Reset view" title="Reset view" hidden><svg class="ic" width="16" height="16"><use href="#i-undo"/></svg></button>
+          <button class="tb" id="full" aria-label="Full screen" title="Full screen" hidden><svg class="ic" width="16" height="16"><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="syn-host" id="host"></div>
+        <div class="syn-msg" id="msg">Preparing</div>
+      </div>
+      <div class="now" id="now"></div>
+      <div class="player">
+        <button class="ib" id="prev" aria-label="Previous stage" title="Previous stage"><svg class="ic" width="19" height="19"><use href="#i-prev"/></svg></button>
+        <button class="play" id="play" aria-label="Play" title="Play"><svg class="ic" width="21" height="21"><use href="#i-play"/></svg></button>
+        <button class="ib" id="next" aria-label="Next stage" title="Next stage"><svg class="ic" width="19" height="19"><use href="#i-next"/></svg></button>
+        <input type="range" id="slider" min="0" max="1" step="0.001" value="0" aria-label="Position">
+        <button class="ib" id="restart" aria-label="Restart" title="Restart"><svg class="ic" width="18" height="18"><use href="#i-restart"/></svg></button>
+      </div>
+    </section>
+
+    <section class="card info" id="info">
+      <button class="peek" id="peek" aria-expanded="false"><span class="n" id="peekN"></span><span class="tn" id="peekName"></span><span class="tr" id="peekSub"></span><svg class="ic" width="18" height="18"><use href="#i-down"/></svg></button>
+      <div class="chead">
+        <h2 id="infoTitle">Stages</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tabList" aria-selected="true">Stages</button>
+          <button class="tab" role="tab" id="tabSettings" aria-selected="false">Settings</button>
+        </div>
+      </div>
+      <div class="sbody" id="list"></div>
+      <div class="sbody" id="settings" hidden>
+        <div class="t set">
+          <span class="tn">Speed</span>
+          <div class="seg" id="speed" role="group" aria-label="Animation speed">
+            <button data-v="0.25">0.25×</button><button data-v="0.5">0.5×</button><button data-v="0.75">0.75×</button><button data-v="1">1×</button>
+          </div>
+        </div>
+        <label class="t set">
+          <span><span class="tn">Block the receptors</span><small>See what happens when nothing can bind</small></span>
+          <span class="msw"><input type="checkbox" role="switch" id="blocked"></span>
+        </label>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sv-modal cr" id="credits" role="dialog" aria-modal="true" aria-labelledby="creditsTitle" hidden>
+  <div class="crb" id="creditsBack"></div>
+  <div class="crc">
+    <div class="crh"><h3 id="creditsTitle">Credits</h3><button class="tb" id="creditsClose" aria-label="Close"><svg class="ic" width="16" height="16"><use href="#i-close"/></svg></button></div>
+    <div class="crs">
+      <table class="ct"><thead><tr><th>Contributor</th><th>Role</th></tr></thead><tbody>
+        <tr><td><b>Aditya Sai Prasad</b><span>M.Sc Agri Entomology (ASRB NET)</span></td><td>Concept and Science</td></tr>
+      </tbody></table>
+      <p class="cl">3D models</p>
+      <ul class="cm">
+        <li>© <a href="https://sketchfab.com/3d-models/cell-membrane-b3564ec834f84397a3188edab5e5acd9" target="_blank" rel="noopener">"Cell membrane"</a> by Lukas Ded, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><small>Single lipids extracted, simplified, recoloured.</small></li>
+        <li>© <a href="https://sketchfab.com/3d-models/receptor-in-the-membrane-062973c1c7b741bfb96e1d86660b7da8" target="_blank" rel="noopener">"Receptor in the membrane"</a> by SourLobster5747, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><small>Receptor extracted, simplified, recoloured.</small></li>
+      </ul>
+      <p class="cl">About the picture</p>
+      <ul class="cm">
+        <li>Molecules: carbon grey, oxygen red, nitrogen blue. Hydrogen is not drawn. The blocker is a simplified curare-like shape with carbon in pink.</li>
+        <li>Sizes, distances and timing are not to scale.</li>
+      </ul>
+      <p class="cl">Software</p>
+      <ul class="cm"><li>three.js (MIT), IBM Plex Sans (SIL OFL 1.1)</li></ul>
+    </div>
+  </div>
+</div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/data/lesson.js"></script>
+<script src="js/data/models.js"></script>
+<script src="js/models/layout.js"></script>
+<script src="js/models/parts.js"></script>
+<script src="js/data/labels.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
