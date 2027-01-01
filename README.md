@@ -140,7 +140,7 @@ A single lipid and the receptor were extracted from these models, simplified and
 
 ## License
 
-Code distributed under the GNU General Public License v3.0 (GPL-3.0). 3D models keep their own Creative Commons licences (see Credits).
+Code distributed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE). 3D models keep their own Creative Commons licences (see Credits).
 
 ---
 
